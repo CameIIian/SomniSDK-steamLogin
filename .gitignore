@@ -1,0 +1,72 @@
+# Public repository allowlist. Keep the supplied Unity project and all generated
+# artifacts local; only the extension's source, tests, build tools and docs belong here.
+/*
+!/.gitignore
+!/LICENSE
+!/README.ja.md
+!/THIRD_PARTY_NOTICES.md
+!/PUBLICATION_REVIEW.ja.md
+!/SteamLoginExtension/
+
+/SteamLoginExtension/*
+!/SteamLoginExtension/README.ja.md
+!/SteamLoginExtension/src/
+!/SteamLoginExtension/tests/
+!/SteamLoginExtension/tools/
+!/SteamLoginExtension/verification/
+
+# Publish source files only within these directories.
+/SteamLoginExtension/src/**
+!/SteamLoginExtension/src/**/
+!/SteamLoginExtension/src/**/*.cs
+/SteamLoginExtension/tests/**
+!/SteamLoginExtension/tests/**/
+!/SteamLoginExtension/tests/**/*.cs
+/SteamLoginExtension/tools/*
+!/SteamLoginExtension/tools/build.ps1
+!/SteamLoginExtension/tools/fetch-webview2.py
+!/SteamLoginExtension/tools/package.py
+!/SteamLoginExtension/tools/sdk-integrity.py
+!/SteamLoginExtension/tools/verify-package.py
+
+# Summarized test results are public. Raw SDK inspection, logs and file manifests are local.
+/SteamLoginExtension/verification/*
+!/SteamLoginExtension/verification/RESULTS.ja.md
+
+# Explicit exclusions document the intended publication boundary.
+/SomniumSpaceSDK_*/
+/Output/
+/SteamLoginExtension/build/
+/SteamLoginExtension/dependencies/
+/SteamLoginExtension/package/
+/SteamLoginExtension/tools/inspect-*
+
+# Credentials, local environment files and binary artifacts remain excluded everywhere.
+**/.env
+**/.env.*
+**/secrets.*
+**/credentials.*
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/*.dll
+**/*.exe
+**/*.bytes
+**/*.pdb
+**/*.log
+**/*.unitypackage
+**/*.zip
+**/*.nupkg
+**/*.pyc
+**/__pycache__/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/Library/
+**/Temp/
+**/Obj/
+**/Logs/
+**/UserSettings/
+**/.DS_Store
+**/Thumbs.db
