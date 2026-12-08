@@ -64,22 +64,31 @@ for path in paths:
 
 dist = WORKSPACE / 'Output'
 dist.mkdir(exist_ok=True)
-unitypackage = dist / 'SomniumSteamLogin-1.0.0.unitypackage'
-with unitypackage.open('wb') as out, gzip.GzipFile(fileobj=out, mode='wb', mtime=0) as zipped, tarfile.open(fileobj=zipped, mode='w') as archive:
+unitypackage = dist / 'SomniumSteamLogin-1.0.1.unitypackage'
+# Set FNAME explicitly to Unity's inner TAR name, not the outer output filename.
+with unitypackage.open('wb') as out, gzip.GzipFile(filename='archtemp.tar', fileobj=out, mode='wb', mtime=0) as zipped, tarfile.open(fileobj=zipped, mode='w', format=tarfile.GNU_FORMAT) as archive:
     for path in [assets] + sorted(assets.rglob('*')):
         if path.suffix == '.meta':
             continue
         meta_path = path.with_name(path.name + '.meta')
         guid = next(line.split(': ', 1)[1] for line in meta_path.read_text().splitlines() if line.startswith('guid: '))
-        entries = {'pathname': path.relative_to(package_root).as_posix().encode(), 'asset.meta': meta_path.read_bytes()}
+        # Match Unity's own export: GNU TAR, explicit GUID directories, and
+        # archtemp.tar in the gzip header (not the outer .unitypackage name).
+        directory = tarfile.TarInfo(guid)
+        directory.type = tarfile.DIRTYPE
+        directory.mode = 0o755
+        archive.addfile(directory)
+        entries = {}
         if path.is_file():
             entries['asset'] = path.read_bytes()
+        entries['asset.meta'] = meta_path.read_bytes()
+        entries['pathname'] = path.relative_to(package_root).as_posix().encode()
         for name, data in entries.items():
             info = tarfile.TarInfo(guid + '/' + name)
             info.size = len(data)
             info.mode = 0o644
             archive.addfile(info, io.BytesIO(data))
-with zipfile.ZipFile(dist / 'SomniumSteamLogin-1.0.0-Assets.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+with zipfile.ZipFile(dist / 'SomniumSteamLogin-1.0.1-Assets.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     for path in sorted(package_root.rglob('*')):
         if path.is_file():
             archive.write(path, path.relative_to(package_root).as_posix())

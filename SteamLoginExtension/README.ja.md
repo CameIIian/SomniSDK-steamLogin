@@ -1,75 +1,114 @@
-# Somnium SDK 3.2.1 Steam ログイン拡張
+# Somnium SDK Steam ログイン拡張
+`Somnium Space SDK 3.2.1` 向けの非公式　Steam 認証用スクリプト。
 
-非公式の Windows Unity Editor 拡張です。元 SDK の DLL は変更しません。
+## 動作環境
 
-公開・配布・利用前に、[公開前の確認結果](../PUBLICATION_REVIEW.ja.md)に記載した公式規約との関係を確認してください。本方式に対する運営の許可は未確認です。追加実装のライセンスは[MIT](../LICENSE)、第三者ソフトウェアは[それぞれのライセンス](../THIRD_PARTY_NOTICES.md)に従います。
+| 項目 | 条件 |
+| --- | --- |
+| OS | Windows 64-bit |
+| SDK | Somnium Space SDK 3.2.1 |
+| Unity | 6000.3.28f1 |
+| ログイン画面 | Microsoft Edge WebView2 Evergreen Runtime |
+| Windows ヘルパー | .NET Framework 4.8 |
+| アカウント | Steam連携 |
 
-GitHubのソース取得直後には元SDKや `Output/` は含まれません。SDKは[公式配布元](https://somniumspace.com/en/documentation/getting-started/download-install)から別途取得し、必要な条件と許可を確認したうえで、後述の再ビルド手順を実行してください。
+WebView2 Runtime がない場合は、[Microsoft の公式ページ](https://developer.microsoft.com/microsoft-edge/webview2/)から入手すること。
+Steam のシークレットの取得は無し。
 
-## ファイルの区分
+## 導入
+### 既存の SDK プロジェクトに追加する
 
-- `SomniumSpaceSDK_3.2.1/`: 提供された元 SDK。そのまま保持します。
-- `SteamLoginExtension/src/`: 今回作成した拡張と Windows ログインヘルパーのソース。
-- `SteamLoginExtension/package/Assets/SomniumSteamLogin/`: インポート用の追加ファイル。
-- `Output/SomniumSpaceSDK_3.2.1_SteamLogin/`: 元 SDK のコピーへ拡張を追加した、開いて使うための Unity プロジェクト。
-- `Output/SomniumSteamLogin-1.0.0.unitypackage`: 既存 SDK プロジェクトへ追加する配布物。
-- `Output/SomniumSteamLogin-1.0.0-Assets.zip`: 同じ追加 Assets の ZIP。
+1. UnityHubからSomnium SDKが導入済みのUnityを起動。
+2. `Assets` > `Import Package` > `Custom Package…` で `SomniumSteamLogin-1.0.1.unitypackage` をインポート。
+3. **Somnium SDK > Steam Login** が表示されることを確認。
 
-## 利用方法
+SDKは[公式配布元](https://somniumspace.com/en/documentation/getting-started/download-install)から別途取得すること。
 
-1. Windows 64-bit、Unity **6000.3.28f1**、Microsoft Edge **WebView2 Evergreen Runtime** を用意します。
-   Runtime がない場合: https://developer.microsoft.com/microsoft-edge/webview2/
-2. Unity Hub から `Output/SomniumSpaceSDK_3.2.1_SteamLogin` を開きます。
-   既存プロジェクトに追加する場合は `SomniumSteamLogin-1.0.0.unitypackage` をインポートします。
-3. メニュー **Somnium SDK > Steam Login** を開き、**Steam でログイン** を押します。
-4. 専用画面の公式 Steam ページで認証します。公式 Somnium サイトが表示された場合は **Login with Steam** を選択します。
-   初回は Somnium アカウントの登録、Steam との連携、公式サイトが要求する認証を先に完了してください。
-5. Somnium のログインが完了したら、専用画面下部の **このアカウントで SDK にログイン** を押します。
-6. Unity 側に成功表示とニックネームが出たら、アバターを選択して既存の **Build & Upload** を使います。
+## ログイン
+1. Unity の **Somnium SDK > Steam Login**。
+2. **Steam でログイン** を押下。
+3. Webviewから Steamページで認証。Somnium のログインページが表示された場合は `Login with Steam`。
+4. 認証成功後、画面下部の **このアカウントで SDK にログイン** を押下。
+5. Unity 側でのログイン成功を確認が取れたら完了。
 
-実アカウントでの最終ログイン・アバターのアップロードは利用者の操作が必要です。成功表示は公式 SDK 用エンドポイントによる検証が完了した後にだけ表示します。
+ログイン成功は、公式サーバーによる SDK 用の認証が完了した後に表示します。アップロードの権限、アバターの検証、ビルドとアップロード自体は既存 SDK の処理に従います。
 
-## 認証の流れ
+中断する場合は Unity 側の **キャンセル** を押すか、専用ウィンドウを閉じます。ログアウトする場合は **SDK からログアウト**、または既存 SDK のログアウト機能を使います。
 
-1. Windows ヘルパーが WebView2 の専用プロファイルで、公式の `GET https://identity.somniumspace.org/v3/identity/api/Steam/login` を呼び出します。
-2. 返された公式 Steam OpenID ページでユーザーが認証します。Steam のアプリ ID、API キー、パスワードを拡張の設定に保存する必要はありません。
-3. 公式 Somnium サイトが保存する `localStorage.user.token` を、`https://somniumspace.com` のトップレベルページでだけ取得します。
-4. ユーザーが SDK への引き継ぎを押すと、現在の Windows ユーザーに制限した名前付きパイプと使い捨て nonce で Unity に渡します。
-5. 元 SDK の `NetworkManager.TryLoginByToken` と SDK 自身の URL を使い、SDK 用ユーザー情報をサーバーから取得します。
-6. 成功した場合だけ `DataController.Token`、`DataController.User` を標準ログインと同じ順序で設定します。SDK の既存ログイン通知が発生し、アップロード機能から認識されます。
+## 保存とセッションの扱い
+- 通常のブラウザーとは別の WebView2 プロファイルをログインごとに作成する。
+- プロファイルは `%TEMP%/SomniumSteamLogin/<ランダムID>` に作成し、終了時に削除を試みる。強制終了やファイルロックで残る場合がある。
+- Unity に渡した後のログイン情報は、元 SDK の保存処理に従う。ログイン維持のチェックは SDK の `RememberMe` 設定へ反映。
+- 追加実装はトークンをログ、コマンドライン、独自のトークンファイルに出力しない。SDK 自体の保存処理は置き換えない。
+- 認証待ちは最大 5 分、SDK への検証待ちは最大 45 秒。キャンセル・終了・Unity のアセンブリリロード後に返った結果は適用しない。
+- ログイン用の EXE と DLL は、利用時に `Library/SomniumSteamLogin/Helper/` へ展開して起動。EXE を単体で起動する必要無し。
 
-本番サイトのトークンを別のサーバーへ送らないよう、SDK のテストサーバーモードでは開始を拒否します。SDK 内部の URL クラスの getter 2 個を読み取る部分のみリフレクションを使っています。SDK のバージョン更新時は再検証してください。
+# 以下の内容は人間が精査していません、気になる人はAIにでも読ませてください。
 
-## 保存と終了
+## 実装の概要
 
-- 追加実装はトークンをログ・コマンドライン・独自のトークンファイルに出力しません。
-- Unity への引き継ぎ後は **元 SDK の保存処理**を使います。「次回もログインを維持する」は SDK の `RememberMe` 設定です。SDK 標準の保存先を独自の暗号化保管に変更するものではありません。
-- ヘルパーは通常のブラウザーのプロファイルを使用しません。専用プロファイルは `%TEMP%/SomniumSteamLogin/<ランダムID>` に作られ、通常終了時に削除を試みます。OS による強制終了やファイルロックで残る場合があります。
-- 通信待ちは最大 5 分、SDK 検証待ちは最大 45 秒です。キャンセル、ウィンドウ終了、Unity のリロード後に遅れて返った認証を適用しません。
-- ログアウトは同じウィンドウの **SDK からログアウト**、または既存 SDK のログアウトを使います。
+Windows ヘルパーが公式の Steam ログイン開始 API を呼び、返された Steam OpenID ページを WebView2 に表示します。開始 API を利用できない場合は公式 Somnium ログインページを表示します。
 
-## 制限と検証
+ヘルパーは `https://somniumspace.com` のトップレベルページにある `localStorage.user.token` を読み、利用者が引き継ぎボタンを押した後、現在の Windows ユーザーに制限した名前付きパイプと使い捨て nonce で Unity に渡します。
 
-対象は Windows 64-bit Unity Editor と提供された SDK **3.2.1** です。macOS/Linux やゲーム実行時の Steamworks ログインは対象外です。
+Unity 側は元 SDK の `NetworkManager.TryLoginByToken` で認証します。有効な SDK 用ユーザー情報が得られた場合だけ、`DataController.RememberMe`、`Token`、`User` を設定し、既存のログイン通知を発生させます。トークンの形式確認だけでログイン成功にはしません。
 
-公式サイトの Steam ログイン、WebView2 上のページ表示、SDK のトークン変換が利用できることに依存します。公式サイトの仕様や Steam の埋め込みブラウザー方針が変わった場合は追従が必要です。認証拒否・未連携・期限切れは成功扱いにせずエラーになります。
+SDK の内部 URL クラスから getter 2 個を読み取る部分にはリフレクションを使っています。本番の認証先を確認してから開始し、処理中に SDK の認証先が変わった場合も結果を適用しません。SDK や公式サイトの仕様変更時は再検証が必要です。
 
-テストの実施結果と未実施項目は `SteamLoginExtension/verification/RESULTS.ja.md` を参照してください。
+## ソースと生成物
+
+以下のパスは、ソースリポジトリのルートからの相対パスです。
+
+| パス | 内容 |
+| --- | --- |
+| `SomniumSpaceSDK_3.2.1/` | 別途配置する元 SDK。ビルド・生成時は読み取りのみ |
+| `SteamLoginExtension/src/Editor/` | Unity のメニュー、ログイン状態の反映 |
+| `SteamLoginExtension/src/Helper/` | Windows ログインウィンドウ |
+| `SteamLoginExtension/src/Shared/` | 入力検証、IPC、Windows のパイプ権限 |
+| `SteamLoginExtension/tests/` | 通信・Runtime・Unity・インポート回帰テスト |
+| `SteamLoginExtension/tools/` | 依存物取得、ビルド、生成、整合性確認 |
+| `SteamLoginExtension/build/` | コンパイルした EXE / DLL とテスト実行ファイル |
+| `SteamLoginExtension/dependencies/` | 取得した WebView2 ライブラリとライセンス |
+| `SteamLoginExtension/package/Assets/SomniumSteamLogin/` | パッケージ化する追加 Assets |
+| `Output/SomniumSteamLogin-1.0.1.unitypackage` | 既存プロジェクトに追加するパッケージ |
+| `Output/SomniumSteamLogin-1.0.1-Assets.zip` | 同じ追加 Assets の ZIP |
+| `Output/SomniumSpaceSDK_3.2.1_SteamLogin/` | 元 SDK のコピーへ拡張を追加した Unity プロジェクト |
+| `Output/SHA256SUMS.json` | 生成した配布ファイルの SHA-256 |
+
+元 SDK、依存物、生成物、生ログは `.gitignore` で除外します。ソースを変更する場合は `src/` を編集してください。生成先を直接編集すると再生成時に上書きされます。
 
 ## 再ビルド
 
-Python 3.11 以上、対象 Unity のインストール、およびインストール済み .NET ランタイムを使用します。追加のビルドツールのグローバルインストールは不要です。
+Windows で、Python 3.11 以上、対象 Unity、`dotnet` コマンドから Unity 同梱 Roslyn を実行できる .NET 環境を用意します。SDK 3.2.1 はリポジトリ直下の `SomniumSpaceSDK_3.2.1/` に配置します。
+
+リポジトリのルートで次を実行します。
 
 ```powershell
 python SteamLoginExtension/tools/fetch-webview2.py
 ./SteamLoginExtension/tools/build.ps1
 python SteamLoginExtension/tools/package.py --copy-sdk
+python SteamLoginExtension/tools/verify-package.py
 ```
 
-`fetch-webview2.py` は Microsoft 公式 NuGet の固定バージョン **1.0.3650.58** を取得します。取得元とパッケージの SHA-256 は `dependencies/WebView2/provenance.json` にあります。WebView2 の配布ライセンスはパッケージ内の `WebView2-LICENSE.txt` に同梱します。
+`build.ps1` の既定の Unity パスは `C:/Program Files/Unity/Hub/Editor/6000.3.28f1/Editor/Data` です。インストール先が異なる場合は、ビルド時に指定してください。
 
-元SDKの変更確認を行う場合は、作業前に `python SteamLoginExtension/tools/sdk-integrity.py --record` でローカルのハッシュ基準を保存し、作業後に `python SteamLoginExtension/tools/sdk-integrity.py` を実行します。基準JSONはGitに含めません。再ビルドとパッケージ生成は元SDKに書き込みません。
+```powershell
+./SteamLoginExtension/tools/build.ps1 -UnityData 'D:/Unity/6000.3.28f1/Editor/Data'
+```
+
+ビルド処理ではヘルパーと Editor 拡張をコンパイルし、WebView2 Runtime の読み込みと 35 項目のプロトコルテストを実行します。必要な .NET ランタイムは、指定した Unity の `DotNetSdkRoslyn/csc.runtimeconfig.json` に従います。
+
+WebView2 は Microsoft 公式 NuGet から固定バージョン **1.0.3650.58** を取得します。取得元とパッケージの SHA-256 は `SteamLoginExtension/dependencies/WebView2/provenance.json` に保存します。ライセンスは生成物にも同梱します。
+
+`package.py` は元 SDK を変更せずに配布物を生成します。`--copy-sdk` を付けると SDK コピーも作成・更新するため、既存の生成先へ加えた変更は上書きされる可能性があります。`verify-package.py` は生成物と SDK コピーが揃った状態で実行してください。
+
+元 SDK の変更を確認する場合は、作業前に一度 `python SteamLoginExtension/tools/sdk-integrity.py --record` でローカルのハッシュ基準を保存し、作業後に `python SteamLoginExtension/tools/sdk-integrity.py` を実行します。基準 JSON は Git に含めません。
+
+## 動作確認と変更履歴
+検証の詳細はソース版の `SteamLoginExtension/verification/RESULTS.ja.md` に記載しています。
 
 ## アンインストール
+SDK からログアウトして Unity と専用ログインウィンドウを閉じ、インポート先の `Assets/SomniumSteamLogin/` と `Assets/SomniumSteamLogin.meta` を削除します。必要に応じて `Library/SomniumSteamLogin/` も削除できます。元 SDK の DLL を差し戻す操作は不要です。
 
-インポート先の `Assets/SomniumSteamLogin` と `.meta`、必要に応じて `Library/SomniumSteamLogin` を削除します。元 SDK の DLL を差し戻す操作は不要です。
+## ライセンスと公開時の確認
+追加実装は [MIT License](../LICENSE) です。著作権表示とライセンス文を保持すれば、改変・再配布・商用利用が可能です。元 SDK や第三者ソフトウェアは[それぞれのライセンス](../THIRD_PARTY_NOTICES.md)に従います。

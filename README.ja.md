@@ -1,20 +1,34 @@
 # Somnium SDK Steam ログイン拡張
+Somnium Space SDK **3.2.1** に、Steam アカウントでログインするためのメニューを追加する非公式の Windows Unity Editor 拡張。
 
-非公式の Windows Unity Editor 拡張です。Steam認証をSDKの既存ログイン機能へ引き継ぎます。
+公式サイトでの Steam 認証を SDK に引き継ぎ、既存の **Build & Upload** やコンテンツ管理機能で利用できるログイン状態を設定する。
 
-**公開・配布前の運営確認が必要です。** 公式規約には未承認アプリのアクセスや内部解析に関する制限があります。本方式が許可されることは確認できていません。[公開前の確認結果](PUBLICATION_REVIEW.ja.md)を参照してください。
+## 動作環境
 
-- **ソース・ビルドツール**: [`SteamLoginExtension/`](SteamLoginExtension/)
-- **利用・ビルド手順**: [`SteamLoginExtension/README.ja.md`](SteamLoginExtension/README.ja.md)
-- **検証結果と未実施項目**: [`SteamLoginExtension/verification/RESULTS.ja.md`](SteamLoginExtension/verification/RESULTS.ja.md)
-- **追加実装のライセンス**: [MIT](LICENSE)（改変・再配布・商用利用可。著作権表示・ライセンス文を保持）
-- **第三者の権利と表記**: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+- Windows
+- Somnium Space SDK 3.2.1
+- Unity 6000.3.28f1
+- Microsoft Edge WebView2 Evergreen Runtime
 
-GitHub向けのソースには元SDK、アバター、Unityプロジェクト、依存DLL、生成物、生ログを含めません。SDKは[公式ページ](https://somniumspace.com/en/documentation/getting-started/download-install)から別途取得してください。
+## 導入と使い方
 
-ローカルに配置する元SDKは `SomniumSpaceSDK_3.2.1/`、再ビルドした配布物は `Output/`、開いて使うSDKコピーは `Output/SomniumSpaceSDK_3.2.1_SteamLogin/` に分離します。これらは `.gitignore` で除外します。
+1. Somnium SDKをインストール済みのUnityを準備
+2. `SomniumSteamLogin-1.0.1.unitypackage` をインポート
+2. `Somnium SDK` > `Steam Login` を開き、`Steam でログイン` を押下
+3. Webviewで Steam認証
+4. 認証後`このアカウントで SDK にログイン`を押下
+5. Unity 側に成功表示とニックネームが出ることを確認
 
-Windows 64-bit、Unity 6000.3.28f1、Microsoft Edge WebView2 Runtime が必要です。
-Unity の **Somnium SDK > Steam Login** から利用します。
+※ SDKは[公式配布元](https://somniumspace.com/en/documentation/getting-started/download-install)から別途取得すること。
 
-コンパイルと Unity 内の認証先取得・IPC テストは完了しています。実アカウントでの Steam ログインからアバターアップロードまでの確認は未実施です。
+※ リビルドが必要な場合は、 [再ビルド手順](SteamLoginExtension/README.ja.md#再ビルド) を参考に生成すること。
+
+## 動作確認
+詳細は[検証結果](SteamLoginExtension/verification/RESULTS.ja.md)を参照。
+
+## ライセンスと公開時の確認
+基本的に [MIT License](LICENSE)。
+
+Somnium SDK、Unity、Steam、WebView2 はそれぞれの条件に従う。
+
+詳細は[第三者ライセンス表記](THIRD_PARTY_NOTICES.md)を確認すること。
