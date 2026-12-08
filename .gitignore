@@ -2,8 +2,9 @@
 # artifacts local; only the extension's source, tests, build tools and docs belong here.
 /*
 !/.gitignore
+!/.gitattributes
 !/LICENSE
-!/README.ja.md
+!/README.md
 !/THIRD_PARTY_NOTICES.md
 !/PUBLICATION_REVIEW.ja.md
 !/SteamLoginExtension/
